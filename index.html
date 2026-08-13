@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Athenaeum — Personal Library</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app" id="app">
+
+  <!-- overlay for mobile sidebar -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M4 4.5C4 3.67 4.67 3 5.5 3H12V21H5.5C4.67 21 4 20.33 4 19.5V4.5Z" fill="currentColor" opacity="0.9"/><path d="M12 3H18.5C19.33 3 20 3.67 20 4.5V19.5C20 20.33 19.33 21 18.5 21H12V3Z" fill="currentColor" opacity="0.55"/></svg>
+      </span>
+      <div class="brand-text">
+        <span class="brand-name">Athenaeum</span>
+        <span class="brand-sub">Personal Library</span>
+      </div>
+      <button class="sidebar-close" id="sidebarClose" aria-label="Close menu">&times;</button>
+    </div>
+
+    <nav class="sidebar-nav" aria-label="Primary">
+      <button class="nav-item active" data-view="dashboard" type="button">
+        <span class="nav-ico" aria-hidden="true">&#9737;</span> Dashboard
+      </button>
+      <button class="nav-item" data-view="mybooks" type="button">
+        <span class="nav-ico" aria-hidden="true">&#128214;</span> My Books
+      </button>
+      <button class="nav-item" data-view="categories" type="button">
+        <span class="nav-ico" aria-hidden="true">&#127991;</span> Categories
+      </button>
+      <button class="nav-item" data-view="borrowed" type="button">
+        <span class="nav-ico" aria-hidden="true">&#129309;</span> Borrowed Books
+      </button>
+      <button class="nav-item" data-view="history" type="button">
+        <span class="nav-ico" aria-hidden="true">&#8987;</span> Borrowing History
+      </button>
+      <button class="nav-item" data-view="settings" type="button">
+        <span class="nav-ico" aria-hidden="true">&#9881;</span> Settings
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="shelf-mini" id="shelfMini" aria-hidden="true"></div>
+      <p class="sidebar-quote">"A room without books is like a body without a soul."</p>
+    </div>
+  </aside>
+
+  <!-- ================= MAIN ================= -->
+  <div class="main">
+
+    <!-- TOP NAV -->
+    <header class="topbar">
+      <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open menu">
+        <span aria-hidden="true">&#9776;</span>
+      </button>
+
+      <div class="topbar-search">
+        <span class="search-ico" aria-hidden="true">&#128269;</span>
+        <input type="search" id="globalSearch" placeholder="Search books by title, author or ISBN..." aria-label="Search books">
+      </div>
+
+      <div class="topbar-actions">
+        <button class="icon-btn" id="darkToggle" aria-label="Toggle dark mode" title="Toggle dark mode">
+          <span id="darkIcon" aria-hidden="true">&#9789;</span>
+        </button>
+        <button class="icon-btn" id="bellBtn" aria-label="Notifications" title="Notifications">
+          <span aria-hidden="true">&#128276;</span>
+          <span class="badge-dot" id="bellDot" hidden></span>
+        </button>
+        <div class="user-chip" id="userChip" tabindex="0">
+          <span class="avatar">A</span>
+          <span class="user-name">Admin</span>
+          <span class="chevron" aria-hidden="true">&#9662;</span>
+          <div class="user-dropdown" id="userDropdown">
+            <a href="#" data-view="settings" class="dd-item">Settings</a>
+            <a href="#" id="ddReset" class="dd-item">Reset demo data</a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="content" id="content">
+
+      <!-- ============ DASHBOARD VIEW ============ -->
+      <section class="view" id="view-dashboard" data-view-panel="dashboard">
+        <div class="page-head">
+          <div>
+            <h1 id="greeting">Good morning, Admin <span aria-hidden="true">&#128075;</span></h1>
+            <p class="page-sub">Manage your personal library and keep track of your books.</p>
+          </div>
+          <button class="btn btn-primary" id="addBookBtnTop" type="button">
+            <span aria-hidden="true">+</span> Add New Book
+          </button>
+        </div>
+
+        <div class="stats-grid" id="statsGrid"></div>
+
+        <div class="dash-grid">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Books by category</h2>
+              <span class="panel-tag">Distribution</span>
+            </div>
+            <div class="bar-chart" id="categoryChart"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Library activity</h2>
+            </div>
+            <ul class="activity-list" id="activityList"></ul>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Recently added</h2>
+            <button class="link-btn" data-view="mybooks" type="button">View all my books &rarr;</button>
+          </div>
+          <div class="book-grid book-grid-scroll" id="recentGrid"></div>
+        </div>
+      </section>
+
+      <!-- ============ MY BOOKS VIEW ============ -->
+      <section class="view" id="view-mybooks" data-view-panel="mybooks" hidden>
+        <div class="page-head">
+          <div>
+            <h1>My Books</h1>
+            <p class="page-sub">Your complete personal collection.</p>
+          </div>
+          <button class="btn btn-primary" id="addBookBtnBooks" type="button">
+            <span aria-hidden="true">+</span> Add New Book
+          </button>
+        </div>
+
+        <div class="filter-bar">
+          <div class="filter-search">
+            <span class="search-ico" aria-hidden="true">&#128269;</span>
+            <input type="search" id="booksSearch" placeholder="Search books by title, author or ISBN..." aria-label="Search my books">
+          </div>
+          <select id="categoryFilter" aria-label="Filter by category">
+            <option value="all">All Categories</option>
+            <option value="Fiction">Fiction</option>
+            <option value="Science">Science</option>
+            <option value="Technology">Technology</option>
+            <option value="History">History</option>
+            <option value="Biography">Biography</option>
+            <option value="Fantasy">Fantasy</option>
+            <option value="Business">Business</option>
+            <option value="Other">Other</option>
+          </select>
+          <select id="statusFilter" aria-label="Filter by availability">
+            <option value="all">All</option>
+            <option value="available">Available</option>
+            <option value="borrowed">Borrowed</option>
+          </select>
+          <select id="sortFilter" aria-label="Sort books">
+            <option value="newest">Newest</option>
+            <option value="oldest">Oldest</option>
+            <option value="az">A - Z</option>
+            <option value="za">Z - A</option>
+          </select>
+        </div>
+
+        <p class="result-count" id="resultCount"></p>
+        <div class="book-grid" id="booksGrid"></div>
+        <div class="empty-state" id="booksEmpty" hidden>
+          <p class="empty-title">No books match your search</p>
+          <p class="empty-sub">Try a different keyword or clear your filters.</p>
+        </div>
+      </section>
+
+      <!-- ============ CATEGORIES VIEW ============ -->
+      <section class="view" id="view-categories" data-view-panel="categories" hidden>
+        <div class="page-head">
+          <div>
+            <h1>Categories</h1>
+            <p class="page-sub">Browse your shelves by subject.</p>
+          </div>
+        </div>
+        <div class="category-grid" id="categoryGrid"></div>
+      </section>
+
+      <!-- ============ BORROWED VIEW ============ -->
+      <section class="view" id="view-borrowed" data-view-panel="borrowed" hidden>
+        <div class="page-head">
+          <div>
+            <h1>Borrowed Books</h1>
+            <p class="page-sub">Books currently checked out of your library.</p>
+          </div>
+        </div>
+        <div class="book-grid" id="borrowedGrid"></div>
+        <div class="empty-state" id="borrowedEmpty" hidden>
+          <p class="empty-title">Nothing borrowed right now</p>
+          <p class="empty-sub">Every book on your shelf is available.</p>
+        </div>
+      </section>
+
+      <!-- ============ HISTORY VIEW ============ -->
+      <section class="view" id="view-history" data-view-panel="history" hidden>
+        <div class="page-head">
+          <div>
+            <h1>Borrowing History</h1>
+            <p class="page-sub">A full log of every borrow and return.</p>
+          </div>
+        </div>
+        <div class="panel table-panel">
+          <table class="history-table">
+            <thead>
+              <tr><th>Book</th><th>Action</th><th>Date</th><th>Status</th></tr>
+            </thead>
+            <tbody id="historyBody"></tbody>
+          </table>
+          <div class="empty-state" id="historyEmpty" hidden>
+            <p class="empty-title">No activity yet</p>
+            <p class="empty-sub">Borrow a book to start your history log.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ SETTINGS VIEW ============ -->
+      <section class="view" id="view-settings" data-view-panel="settings" hidden>
+        <div class="page-head">
+          <div>
+            <h1>Settings</h1>
+            <p class="page-sub">Preferences and data for your library.</p>
+          </div>
+        </div>
+
+        <div class="panel settings-panel">
+          <div class="settings-row">
+            <div>
+              <h3>Dark mode</h3>
+              <p class="settings-desc">Switch between a light, paper-toned view and a dark reading mode.</p>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="darkSwitch">
+              <span class="switch-track"><span class="switch-thumb"></span></span>
+            </label>
+          </div>
+          <div class="settings-row">
+            <div>
+              <h3>Library stats</h3>
+              <p class="settings-desc" id="settingsStats">—</p>
+            </div>
+          </div>
+          <div class="settings-row">
+            <div>
+              <h3>Reset demo data</h3>
+              <p class="settings-desc">Restore the original 10 demo books and clear your history log.</p>
+            </div>
+            <button class="btn btn-danger-outline" id="resetBtn" type="button">Reset library</button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- ================= ADD BOOK MODAL ================= -->
+<div class="modal-backdrop" id="modalBackdrop" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-head">
+      <h2 id="modalTitle">Add new book</h2>
+      <button class="icon-btn" id="modalClose" aria-label="Close">&times;</button>
+    </div>
+    <form id="addBookForm" class="modal-body" novalidate>
+      <div class="form-row">
+        <label for="fTitle">Book title <span class="req">*</span></label>
+        <input type="text" id="fTitle" required placeholder="e.g. The Midnight Library">
+        <span class="field-err" data-for="fTitle"></span>
+      </div>
+      <div class="form-row">
+        <label for="fAuthor">Author <span class="req">*</span></label>
+        <input type="text" id="fAuthor" required placeholder="e.g. Matt Haig">
+        <span class="field-err" data-for="fAuthor"></span>
+      </div>
+      <div class="form-grid">
+        <div class="form-row">
+          <label for="fIsbn">ISBN <span class="req">*</span></label>
+          <input type="text" id="fIsbn" required placeholder="e.g. 9781786892737">
+          <span class="field-err" data-for="fIsbn"></span>
+        </div>
+        <div class="form-row">
+          <label for="fYear">Published year <span class="req">*</span></label>
+          <input type="number" id="fYear" required placeholder="e.g. 2020" min="1" max="2026">
+          <span class="field-err" data-for="fYear"></span>
+        </div>
+      </div>
+      <div class="form-row">
+        <label for="fCategory">Category <span class="req">*</span></label>
+        <select id="fCategory" required>
+          <option value="">Select a category</option>
+          <option value="Fiction">Fiction</option>
+          <option value="Science">Science</option>
+          <option value="Technology">Technology</option>
+          <option value="History">History</option>
+          <option value="Biography">Biography</option>
+          <option value="Fantasy">Fantasy</option>
+          <option value="Business">Business</option>
+          <option value="Other">Other</option>
+        </select>
+        <span class="field-err" data-for="fCategory"></span>
+      </div>
+      <div class="form-row">
+        <label for="fCover">Book cover URL</label>
+        <input type="url" id="fCover" placeholder="https://... (optional)">
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="modalCancel">Cancel</button>
+        <button type="submit" class="btn btn-primary">Add book</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ================= TOASTS ================= -->
+<div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="true"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
